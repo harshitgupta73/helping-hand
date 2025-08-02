@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:helping_hand/screens/web_page.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:helping_hand/theme/app_theme.dart';
+import 'package:video_player/video_player.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -11,122 +11,117 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final MobileScannerController _controller = MobileScannerController();
-  bool _scanned = false;
-  bool isTorch=false;
+  late VideoPlayerController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller.start(); // ✅ Make sure controller is initialized
+    _controller = VideoPlayerController.asset('assets/ran_video.mp4')
+      ..initialize().then((_) {
+        setState(() {}); // Refresh UI after initialization
+        _controller.play(); // Auto-play
+        _controller.setLooping(true); // Optional: Loop video
+      });
   }
-
   @override
   void dispose() {
-    _controller.dispose(); // ✅ Clean up
+    _controller.dispose(); // Clean up
     super.dispose();
   }
-
-  void _handleScan(String code) async {
-    if (_scanned) return;
-    setState(() => _scanned = true);
-
-    if (Uri.tryParse(code)?.hasAbsolutePath ?? false) {
-      if (await canLaunchUrl(Uri.parse(code))) {
-        await launchUrl(Uri.parse(code), mode: LaunchMode.externalApplication);
-      } else {
-        _showDialog("Invalid URL: $code");
-      }
-    } else {
-      print("Scanned: $code");
-      final fullUrl = '$code';
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => WebPage(url: fullUrl)),
-      );
-    }
-
-    // Reset after 5 seconds to scan again
-    Future.delayed(const Duration(seconds: 5), () {
-      setState(() => _scanned = false);
-    });
-  }
-
-  void _showDialog(String message) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Scan Result"),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text("OK"),
-          ),
-        ],
-      ),
-    );
-  }
-
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text("Helping Hand"),
-        centerTitle: true,
-        backgroundColor: Colors.blue,
+        title: Text(
+            "Helping Hand",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 35,
+              fontWeight: FontWeight.bold,
+            ),
       ),
-      body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                "Scan a QR",
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w400),
+      backgroundColor: AppThemeColor.secondaryColor,),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 24),
+            CarouselSlider(
+              options: CarouselOptions(
+                height: 180.0,
+                autoPlay: true,
+                enlargeCenterPage: true,
               ),
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Stack(
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      height: 300,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.blue, width: 5),
-                      ),
-                      child: MobileScanner(
-                        controller: _controller,
-                        onDetect: (capture) {
-                          final barcode = capture.barcodes.first;
-                          final String? raw = barcode.rawValue;
-                          if (raw != null) {
-                            _handleScan(raw);
-                          }
-                        },
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 10, top: 16),
-                        child: GestureDetector(onTap :(){
-                          setState(() {
-                            isTorch = !isTorch;
-                          });
-                          _controller.toggleTorch();
-                        },child: Icon(isTorch ? Icons.flashlight_on_rounded : Icons.flashlight_off_rounded,color: Colors.white,size: 40,)),
-                      ),
-                    ),
-                  ],
+              items:
+                  [
+                    'https://www.shutterstock.com/image-photo/red-text-any-questions-paper-600nw-2312396111.jpg',
+                    'https://www.shutterstock.com/image-photo/red-text-any-questions-paper-600nw-2312396111.jpg',
+                    'https://www.shutterstock.com/image-photo/red-text-any-questions-paper-600nw-2312396111.jpg',
+                  ].map((i) {
+                    return Builder(
+                      builder: (BuildContext context) {
+                        return Container(
+                          width: MediaQuery.of(context).size.width,
+                          margin: const EdgeInsets.symmetric(horizontal: 5.0),
+                          decoration: BoxDecoration(
+                            color: Colors.amber,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.network(i, fit: BoxFit.cover),
+                          ),
+                        );
+                      },
+                    );
+                  }).toList(),
+            ),
+            const SizedBox(height:20),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadiusGeometry.circular(10),
+              ),
+              height: 200,
+              width:double.infinity,
+              child: _controller.value.isInitialized
+                  ? Container(
+                width: 300,
+                height: 200,
+                child: AspectRatio(
+                  aspectRatio: _controller.value.aspectRatio,
+                  child: VideoPlayer(_controller),
                 ),
+              )
+                  : CircularProgressIndicator(),
+            ),
+            const SizedBox(height: 30),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    'Helping Hand Inc.',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'We provide solutions to help your business grow. Contact us for more information.',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Contact:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text('Email: info@helpinghand.com'),
+                  Text('Phone: +1 234 567 8900'),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

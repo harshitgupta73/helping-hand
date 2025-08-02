@@ -36,8 +36,21 @@ dependencies:
   cupertino_icons: ^1.0.8
 #  camera: ^0.11.1
   mobile_scanner: ^7.0.1
-  url_launcher: ^6.3.1
-  webview_flutter: ^4.13.0
+  carousel_slider: ^5.1.1
+  flutter_svg: ^2.0.10
+  url_launcher: ^6.3.2
+  rename: ^3.1.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.6
+  video_player: ^2.10.0
+
+flutter_native_splash:
+  color: "#ffffff"
+  image: assets/hh_logo1.jpg
+
+  android_12:
+    image: assets/hh_logo1.jpg
+    icon_background_color: "#ffffff"
 
 dev_dependencies:
   flutter_test:
@@ -62,8 +75,8 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
+  assets:
+    - assets/
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
