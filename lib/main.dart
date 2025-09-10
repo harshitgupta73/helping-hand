@@ -59,7 +59,7 @@ class _MainNavigationState extends State<MainNavigation> {
         unselectedItemColor: Colors.black,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home,), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.qr_code_scanner), label: 'QR'),
+          BottomNavigationBarItem(icon: Icon(Icons.qr_code_scanner), label: 'Scan'),
           BottomNavigationBarItem(icon: Icon(Icons.safety_check), label: 'Rules'),
           BottomNavigationBarItem(icon: Icon(Icons.contact_mail_outlined), label: 'Contact Us'),
           BottomNavigationBarItem(icon: Icon(Icons.qr_code), label: 'Get QR'),

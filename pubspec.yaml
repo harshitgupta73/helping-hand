@@ -41,16 +41,17 @@ dependencies:
   url_launcher: ^6.3.2
   rename: ^3.1.0
   flutter_launcher_icons: ^0.14.4
-  flutter_native_splash: ^2.4.6
+  # flutter_native_splash: ^2.4.6
   video_player: ^2.10.0
+  shimmer: ^3.0.0
 
-flutter_native_splash:
-  color: "#ffffff"
-  image: assets/hh_logo1.jpg
+# flutter_native_splash:
+#   color: "#ffffff"
+#   image: assets/hh_logo1.jpg
 
-  android_12:
-    image: assets/hh_logo1.jpg
-    icon_background_color: "#ffffff"
+#   android_12:
+#     image: assets/hh_logo1.jpg
+#     icon_background_color: "#ffffff"
 
 dev_dependencies:
   flutter_test:
